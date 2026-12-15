@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jobs · Example</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: var(--space-4) var(--space-3); }
+  .brand { font-weight: var(--weight-semibold); padding: var(--space-2) var(--space-2) var(--space-5); }
+  .nav-label { font-size: var(--text-xs); color: var(--text-subtle); text-transform: uppercase; letter-spacing: 0.06em; padding: var(--space-4) var(--space-2) var(--space-2); }
+  .nav a { display: flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--text-muted); }
+  .nav a:hover { background: var(--surface-sunken); text-decoration: none; color: var(--text); }
+  .nav a[aria-current="page"] { background: var(--accent-soft); color: var(--text); font-weight: var(--weight-medium); }
+  .nav svg { width: 16px; height: 16px; }
+
+  main { padding: var(--space-8) var(--space-8) var(--space-12); max-width: var(--content-max); width: 100%; min-width: 0; }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-8); }
+  .page-head h1 { font-size: var(--text-xl); }
+  .page-head p { color: var(--text-muted); margin-top: var(--space-1); }
+
+  .btn { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-h); padding: 0 var(--space-3); border-radius: var(--radius-sm); font: inherit; font-weight: var(--weight-medium); border: 1px solid transparent; cursor: pointer; transition: background var(--duration) var(--ease), border-color var(--duration) var(--ease); white-space: nowrap; }
+  .btn svg { width: 16px; height: 16px; }
+  .btn-primary { background: var(--accent); color: var(--accent-contrast); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+  .btn-secondary:hover { background: var(--surface-sunken); }
+  .btn-ghost { background: transparent; color: var(--text-muted); height: var(--control-h-sm); padding: 0 var(--space-2); }
+  .btn-ghost:hover { background: var(--surface-sunken); color: var(--text); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-8); }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-5); }
+  .stat-label { font-size: var(--text-sm); color: var(--text-muted); }
+  .stat-value { font-size: var(--text-2xl); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; margin-top: var(--space-1); letter-spacing: -0.02em; }
+  .stat-delta { font-size: var(--text-xs); color: var(--text-subtle); margin-top: var(--space-1); }
+  .stat-delta.bad { color: var(--danger); }
+
+  .toolbar { display: flex; gap: var(--space-3); align-items: center; margin-bottom: var(--space-3); flex-wrap: wrap; }
+  .input { height: var(--control-h); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; min-width: 0; }
+  .input::placeholder { color: var(--text-subtle); }
+  .input:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+  .search { flex: 1 1 240px; max-width: 320px; }
+  .count { color: var(--text-muted); margin-left: auto; font-size: var(--text-sm); }
+
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  th { position: sticky; top: 0; background: var(--surface-sunken); text-align: left; font-weight: var(--weight-medium); color: var(--text-muted); padding: 0 var(--space-4); height: 36px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 0 var(--space-4); height: var(--row-h); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-sunken); }
+  th.num, td.num { text-align: right; }
+  .mono { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); }
+  .status { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .dot { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--text-subtle); }
+  .dot.ok { background: var(--success); } .dot.warn { background: var(--warning); } .dot.err { background: var(--danger); } .dot.run { background: var(--accent); }
+  .muted { color: var(--text-muted); }
+
+  .empty { text-align: center; padding: var(--space-12) var(--space-6); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); margin-top: var(--space-8); }
+  .empty svg { width: 24px; height: 24px; color: var(--text-subtle); }
+  .empty h2 { font-size: var(--text-md); margin-top: var(--space-3); }
+  .empty p { color: var(--text-muted); margin: var(--space-1) auto var(--space-5); max-width: 40ch; }
+  .section-title { font-size: var(--text-lg); margin-top: var(--space-10); }
+
+  @media (max-width: 768px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sidebar { display: none; }
+    main { padding: var(--space-6) var(--space-4) var(--space-10); }
+    .page-head { flex-direction: column; }
+    .search { max-width: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">Homelab</div>
+    <nav class="nav" aria-label="Main">
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a>
+      <a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Jobs</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/></svg>Services</a>
+      <div class="nav-label">System</div>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Logs</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="page-head">
+      <div>
+        <h1>Jobs</h1>
+      </div>
+      <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New job</button>
+    </header>
+
+    <section class="stats" aria-label="Summary">
+      <div class="stat"><div class="stat-label">Active jobs</div><div class="stat-value">24</div><div class="stat-delta">3 paused</div></div>
+      <div class="stat"><div class="stat-label">Runs today</div><div class="stat-value">1,284</div><div class="stat-delta">+6% vs yesterday</div></div>
+      <div class="stat"><div class="stat-label">Failures, 24h</div><div class="stat-value">2</div><div class="stat-delta bad">backup-nightly, feed-sync</div></div>
+      <div class="stat"><div class="stat-label">Median duration</div><div class="stat-value">4.2s</div><div class="stat-delta">p95 31s</div></div>
+    </section>
+
+    <div class="toolbar">
+      <input class="input search" type="search" placeholder="Search jobs" aria-label="Search jobs">
+      <select class="input" aria-label="Status"><option>All statuses</option><option>Failing</option><option>Running</option></select>
+      <span class="count">24 jobs</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Status</th><th>Schedule</th><th>Last run</th><th class="num">Duration</th><th>Command</th><th><span class="sr-only" style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
+        <tbody>
+          <tr><td>backup-nightly</td><td><span class="status"><span class="dot err"></span>Failed</span></td><td class="muted">Daily, 02:00</td><td class="muted" title="2026-12-13 02:00:04">6h ago</td><td class="num">31.0s</td><td class="mono">./scripts/backup.sh /data</td><td><button class="btn btn-ghost" aria-label="Actions for backup-nightly">•••</button></td></tr>
+          <tr><td>feed-sync</td><td><span class="status"><span class="dot warn"></span>Retrying</span></td><td class="muted">Every 15 min</td><td class="muted">4m ago</td><td class="num">12.4s</td><td class="mono">node sync.js --all</td><td><button class="btn btn-ghost" aria-label="Actions for feed-sync">•••</button></td></tr>
+          <tr><td>thumbnail-worker</td><td><span class="status"><span class="dot run"></span>Running</span></td><td class="muted">Continuous</td><td class="muted">now</td><td class="num">—</td><td class="mono">node worker/thumbs.js</td><td><button class="btn btn-ghost" aria-label="Actions for thumbnail-worker">•••</button></td></tr>
+          <tr><td>cert-renew</td><td><span class="status"><span class="dot ok"></span>Healthy</span></td><td class="muted">Weekly, Mon</td><td class="muted">5d ago</td><td class="num">2.1s</td><td class="mono">certbot renew -q</td><td><button class="btn btn-ghost" aria-label="Actions for cert-renew">•••</button></td></tr>
+          <tr><td>log-rotate</td><td><span class="status"><span class="dot ok"></span>Healthy</span></td><td class="muted">Daily, 00:00</td><td class="muted">8h ago</td><td class="num">0.4s</td><td class="mono">logrotate /etc/lr.conf</td><td><button class="btn btn-ghost" aria-label="Actions for log-rotate">•••</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">Webhooks</h2>
+    <div class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      <h2>No webhooks yet</h2>
+      <p>A webhook gives other services a URL that triggers a job.</p>
+      <button class="btn btn-secondary">Add webhook</button>
+    </div>
+  </main>
+</div>
+</body>
+</html>
