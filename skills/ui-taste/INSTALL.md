@@ -7,8 +7,10 @@ Copy the `ui-taste/` folder (or unzip `ui-taste.zip`) onto the server.
 `INSTALL.md`, `CHANGELOG.md` and `previews/` can be left out of the installed copy.
 
 ## How it works
-1. **Screenshots first.** Agents capture the screens and critique them blind, with the
-   code closed, so the existing markup and CSS can't set the taste.
+1. **Outside critique.** Agents capture screenshots and hand them to a separate,
+   isolated advisor session (`scripts/advisor.mjs`) that never sees the code, CLAUDE.md
+   or memory. It returns a spec with acceptance criteria the agent must build to,
+   then verifies the result. Needs the `claude` CLI signed in on the server.
 2. **Brand from collateral.** Agents use a saved `BRAND.md`, or ask you once for a logo,
    colors, fonts, a guide or a reference site, fetch what they need and save it.
 3. **Visual spec**, including the short list of words allowed on screen.
@@ -33,9 +35,9 @@ Start a new session after installing, then check with `/skills`.
 ## Make it stick (recommended)
 Add this to each app's `CLAUDE.md` (or `~/.claude/CLAUDE.md` for all projects):
 
-> For any UI or frontend work, use the ui-taste skill. Screenshot the screens and
-> write the blind critique and target spec before reading any styling code, and
-> finish with its self-review checklist.
+> For any UI or frontend work, use the ui-taste skill. Get the critique from its
+> independent advisor (scripts/advisor.mjs) before reading any styling code, build to
+> its acceptance criteria without softening them, and verify with the advisor.
 
 ## Branding (optional, saves a question)
 Set a house brand once and every app uses it:
@@ -52,6 +54,13 @@ node ~/.claude/skills/ui-taste/scripts/screenshot.mjs http://localhost:3000/page
 Any browser tool the agent already has (a browser MCP, Puppeteer) works too.
 Agents must be able to view images (Claude models can). If an agent can't take
 screenshots, the skill tells it to ask you for them rather than start from the code.
+
+## Advisor (needs the Claude Code CLI)
+The advisor runs `claude -p` with isolation flags (`--safe-mode`, `--restricted`) from a
+recent CLI; check `claude --help` lists them, or run `claude update`. It uses your normal
+sign-in, or `--bare` when `ANTHROPIC_API_KEY` is set. Each critique costs roughly the
+price of one long chat turn with several images; `--budget` caps it (default $2).
+Try it without spending: `node scripts/advisor.mjs critique --url <page> --dry-run`.
 
 ## Other agents (Codex, Cursor, Aider, custom)
 They don't read SKILL.md natively. Put the folder somewhere stable (e.g. `/opt/ui-taste/`)

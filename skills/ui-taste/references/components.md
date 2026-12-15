@@ -1,6 +1,8 @@
 # Component patterns
 
-Specs are in token terms. `assets/example.html` shows most of them working.
+Specs are in token terms: what each component looks like. When, where and how many
+are in `controls.md` (buttons, forms, tables, states) and `layout.md` (page
+structure, spacing). `assets/example.html` shows most of them working.
 
 ## App shell
 - Default for multi-page tools: left sidebar (220–240px, `--surface`, right border)

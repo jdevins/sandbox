@@ -7,8 +7,24 @@
 // Writes <outDir>/<label>-<desktop|mobile>-<light|dark>.png
 // Run it with label "before" before you open any code, and "after" when done.
 
-import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+// Find playwright next to this script, or in the project you run it from.
+async function loadPlaywright() {
+  try { return await import('playwright'); } catch {}
+  try {
+    const path = createRequire(join(process.cwd(), 'noop.js')).resolve('playwright');
+    return await import(pathToFileURL(path).href);
+  } catch {
+    console.error('playwright not found. In your app folder: npm i -D playwright && npx playwright install chromium');
+    process.exit(1);
+  }
+}
+const pw = await loadPlaywright();
+const chromium = pw.chromium ?? pw.default?.chromium;
 
 const [url, outDir = 'ui-shots', label = 'shot'] = process.argv.slice(2);
 if (!url) {

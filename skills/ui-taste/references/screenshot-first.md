@@ -9,6 +9,11 @@ them. Users never see the code. They see pixels.
 So taste decisions are made from screenshots, with the source closed.
 The code only decides *how* to build the target, never *what* the target is.
 
+**Who runs Steps 1-2b:** by default the isolated advisor (`scripts/advisor.mjs`,
+see `independent-advisor.md`), whose brief follows the lenses and template below.
+Do them yourself only when the advisor can't run and the person accepts a
+non-independent critique; then label it that way.
+
 ## The firewall
 Until Step 3 you must NOT open, grep or read:
 - the app's CSS, Tailwind config, theme files, component source or templates
@@ -39,14 +44,18 @@ Describe what you see, not what you think the code does.
 Go through these lenses in order:
 1. **Purpose (2-second test):** What does this screen seem to be for? What's the primary action? Can you tell?
 2. **Hierarchy:** Where does the eye land first? Is that the most important thing? Count the text sizes and weights.
-3. **Spacing and alignment:** Is the rhythm consistent? Do groups read as groups? How many different left edges are there? Are page edges cramped?
+3. **Structure (layout.md P, C):** Which archetype is it? Do the top 300px answer where/what/do? Are widths capped, one density, the right container for the item count?
+3b. **Spacing and alignment (layout.md S, A):** Every gap on the scale? Gutter, section, group and item gaps follow the ladder with a 2x ratio? How many left edges? Padding ≤ the gap around the box?
 4. **Color:** How many colors carry meaning? Is the accent reserved for the primary action? Anything loud that shouldn't be?
 5. **Contrast and legibility:** Any text that's hard to read? Low-contrast borders doing important work?
 6. **Density:** Does density fit the job (dense for data, airy for tasks)? Wasted space or crammed?
 7. **Surfaces:** Boxes in boxes? Shadows everywhere? Inconsistent radii?
 7b. **Copy:** List every string that restates, narrates, explains the obvious or pads. Count them. Treat unnecessary copy as a design flaw like misalignment.
 8. **Anti-patterns:** Anything from `anti-patterns.md` visible?
-9. **States and mobile:** How do the 390px and empty/error shots hold up?
+8b. **Buttons, forms, tables (controls.md B, F, D):** Count filled accent buttons. Are actions in their fixed homes, labelled verb + object, destructive ones separated? Forms one column with labels above? Tables in the right column order, numbers right-aligned?
+9. **States and mobile (controls.md X):** How do the 390px and empty/error/loading shots hold up?
+
+Each finding cites the rule IDs it breaks.
 
 Rank the findings: the top 3 that most hurt the screen come first.
 Note what is *good* too, so you don't break it.
@@ -73,6 +82,8 @@ Mobile (390px): <what stacks, what hides, what scrolls>
 Keep: <things from the critique that already work>
 Fixes: <the ranked findings, each mapped to the spec line that resolves it>
 ```
+Follow it with numbered **acceptance criteria**: binary, checkable from a screenshot,
+each citing a rule ID (see `advisor/critic.md`).
 
 If an existing visual choice is genuinely brand (a logo color, a named font the
 person chose), keep it and say so. "That's how the CSS happens to be" is not brand.

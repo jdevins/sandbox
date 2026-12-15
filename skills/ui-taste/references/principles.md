@@ -85,6 +85,9 @@ understand something they couldn't already see, delete it.
 The same goes for what you, the agent, add around the work: no explanatory comments
 in markup for obvious elements, and a short final report.
 
-## 11. Consistency beats cleverness
-If the app already does something one way, do it that way. A slightly worse
-pattern used everywhere is better than a better pattern used once.
+## 11. Consistency with the system, not with the past
+Use one pattern for one job across the app, taken from these rules and the tokens.
+Consistency means matching the target system, not copying how the app happens to
+look today: "the other pages do it this way" is not a reason to keep a pattern that
+breaks a rule. When the fix should spread app-wide, do this page right and
+recommend the rollout.
