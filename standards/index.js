@@ -143,6 +143,13 @@ const architecture = [
     status: 'active',
     origin: 'design',
     description: 'Repeatable capabilities (skills, agents, configs) are authored as .js modules with a definition + executable functions, not as markdown or prose.',
+  },  {
+    id: 'arch-data-zones',
+    category: 'architecture',
+    level: 'error',
+    status: 'proposed',
+    origin: 'sweep',
+    description: 'Persisted data lives in one of five zones, one lifecycle per folder: seed (shipped, tracked, read-only at runtime), runtime (disposable), user (human-authored, survives reset), inbox (raw input, immutable), outbox (files for a human). Never mix tracked and ignored files in one folder, and never write into the server-wide data/ folder. Data for other apps is an API, not a folder. See tools/ai-ready/model.js; check with node tools/ai-ready/audit.js.',
   },
 ]
 
