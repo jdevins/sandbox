@@ -3,12 +3,13 @@
  * ai-ready audit: read-only report on how ready a Node server is for
  * agent-only maintenance, measured against model.js.
  *
- *   node tools/ai-ready/audit.js [root] [--apps apps] [--trace "npm test"] [--json] [--out report.md]
+ *   node tools/ai-ready/audit.js [root] [--apps apps] [--trace "npm test"] [--cost]
+ *        [--pricing prices.json] [--assume assumptions.json] [--json] [--out report.md]
  *
  * --trace runs the command with fs writes observed (it executes the target's
  * code, so only trace a server you trust; prefer a throwaway worktree).
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadRepo } from './lib/repo.js';
@@ -17,9 +18,12 @@ import { isolationChecks } from './lib/checks/isolation.js';
 import { legibilityChecks } from './lib/checks/legibility.js';
 import { traceWrites } from './lib/trace/run.js';
 import { toMarkdown } from './lib/report.js';
+import { appStats } from './lib/stats.js';
+import { costPlan } from './lib/cost.js';
+import { pricing as defaultPricing } from './pricing.js';
 import { findings as catalog } from './model.js';
 
-export function audit(root, { apps = 'apps', trace } = {}) {
+export function audit(root, { apps = 'apps', trace, cost, pricing = defaultPricing, assumptions } = {}) {
   const toolDir = path.relative(path.resolve(root), path.dirname(fileURLToPath(import.meta.url))).split(path.sep).join('/');
   const repo = loadRepo(root, { appsDir: apps, exclude: toolDir.startsWith('..') ? [] : [toolDir] });
   const results = [
@@ -37,7 +41,9 @@ export function audit(root, { apps = 'apps', trace } = {}) {
   const withMeta = results.map((f) => ({ ...f, app: f.app || '(server)', severity: catalog[f.id].severity }));
   const order = { error: 0, warn: 1, info: 2 };
   withMeta.sort((a, b) => order[a.severity] - order[b.severity] || a.app.localeCompare(b.app) || a.id.localeCompare(b.id));
-  return { root: path.resolve(root), apps: repo.apps.map((a) => a.name), trace: traceInfo && { command: trace, exitCode: traceInfo.exitCode, events: traceInfo.events }, findings: withMeta };
+  const report = { root: path.resolve(root), apps: repo.apps.map((a) => a.name), trace: traceInfo && { command: trace, exitCode: traceInfo.exitCode, events: traceInfo.events }, findings: withMeta };
+  if (cost) report.cost = costPlan(report, appStats(repo), { pricing, assumptions });
+  return report;
 }
 
 function parseArgs(argv) {
@@ -47,6 +53,9 @@ function parseArgs(argv) {
     if (a === '--apps') opts.apps = argv[++i];
     else if (a === '--trace') opts.trace = argv[++i];
     else if (a === '--json') opts.json = true;
+    else if (a === '--cost') opts.cost = true;
+    else if (a === '--pricing') opts.pricing = JSON.parse(readFileSync(argv[++i], 'utf8'));
+    else if (a === '--assume') opts.assumptions = JSON.parse(readFileSync(argv[++i], 'utf8'));
     else if (a === '--out') opts.out = argv[++i];
     else opts.root = a;
   }
